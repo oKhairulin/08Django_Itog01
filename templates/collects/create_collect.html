@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Создать сбор - ДоброПлюс{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <!-- Заголовок -->
+    <div class="text-center mb-4">
+        <h1 style="color: var(--gray-800); margin-bottom: 0.5rem;">➕ Сделать Добро</h1>
+        <p style="color: var(--gray-600);">Создайте новый сбор и помогите нуждающимся</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" enctype="multipart/form-data" id="collectForm">
+            {% csrf_token %}
+            
+            <!-- Основная информация -->
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-heading"></i> Название сбора *
+                    </label>
+                    <input type="text" class="form-input" name="title" required 
+                           placeholder="Краткое и понятное название" maxlength="200">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-gift"></i> Повод сбора *
+                    </label>
+                    <select class="form-select" name="occasion" required>
+                        <option value="">Выберите повод</option>
+                        {% for value, label in occasion_choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Описание -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-align-left"></i> Описание сбора *
+                </label>
+                <textarea class="form-textarea" name="description" required 
+                          placeholder="Расскажите подробнее о цели сбора, для кого он и как будут использованы средства..."
+                          rows="5"></textarea>
+            </div>
+
+            <!-- Сумма и дата -->
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-target"></i> Целевая сумма
+                    </label>
+                    <input type="number" class="form-input" name="target_amount" 
+                           placeholder="Оставьте пустым для бессрочного сбора" min="1" step="0.01">
+                    <small style="color: var(--gray-500);">
+                        Если не указать сумму, сбор будет бессрочным
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-calendar-times"></i> Дата завершения
+                    </label>
+                    <input type="datetime-local" class="form-input" name="end_date">
+                    <small style="color: var(--gray-500);">
+                        Если не указать дату, сбор будет бессрочным
+                    </small>
+                </div>
+            </div>
+
+            <!-- Обложка сбора -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-image"></i> Обложка сбора
+                </label>
+                <div style="border: 2px dashed var(--gray-300); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer;"
+                     onclick="document.getElementById('cover_image').click()"
+                     id="coverUploadArea">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--gray-400); margin-bottom: 1rem;"></i>
+                    <p style="color: var(--gray-600); margin-bottom: 0.5rem;">Нажмите для загрузки обложки</p>
+                    <small style="color: var(--gray-500);">Рекомендуемый размер: 1200×600px</small>
+                    <input type="file" name="cover_image" id="cover_image" accept="image/*" style="display: none;" 
+                           onchange="previewImage(this)">
+                </div>
+                <div id="imagePreview" style="display: none; margin-top: 1rem;">
+                    <img id="preview" style="max-width: 300px; max-height: 200px; border-radius: 8px; border: 2px solid var(--gray-200);">
+                    <button type="button" onclick="removeImage()" class="btn btn-danger" style="margin-left: 1rem;">
+                        <i class="fas fa-trash"></i> Удалить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Информация об авторе -->
+            <div class="form-group">
+                <div style="background: var(--gray-50); padding: 1.5rem; border-radius: 12px;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 1rem;">
+                        <i class="fas fa-user-check"></i> Информация об авторе
+                    </h4>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--gray-200); 
+                                  display: flex; align-items: center; justify-content: center;">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="Аватар" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                <i class="fas fa-user" style="font-size: 1.5rem; color: var(--gray-400);"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <strong style="color: var(--gray-800);">{{ user.get_full_name }}</strong>
+                            <div style="color: var(--gray-600); font-size: 0.9rem;">{{ user.email }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопки -->
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="min-width: 200px;">
+                    <i class="fas fa-rocket"></i> Опубликовать сбор
+                </button>
+                <a href="{% url 'collects-list' %}" class="btn btn-outline" style="min-width: 200px;">
+                    <i class="fas fa-arrow-left"></i> Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Подсказки -->
+    <div class="grid grid-3 mt-4">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;">
+                <i class="fas fa-bullhorn"></i>
+            </div>
+            <h4 style="color: var(--gray-800); margin-bottom: 0.5rem;">Четкое название</h4>
+            <p style="color: var(--gray-600); font-size: 0.9rem;">Название должно сразу говорить о цели сбора</p>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; color: var(--secondary); margin-bottom: 1rem;">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <h4 style="color: var(--gray-800); margin-bottom: 0.5rem;">Подробное описание</h4>
+            <p style="color: var(--gray-600); font-size: 0.9rem;">Расскажите историю, чтобы люди поняли важность</p>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; color: var(--accent); margin-bottom: 1rem;">
+                <i class="fas fa-camera"></i>
+            </div>
+            <h4 style="color: var(--gray-800); margin-bottom: 0.5rem;">Яркая обложка</h4>
+            <p style="color: var(--gray-600); font-size: 0.9rem;">Хорошее изображение привлекает больше внимания</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('preview').src = e.target.result;
+            document.getElementById('imagePreview').style.display = 'block';
+            document.getElementById('coverUploadArea').style.display = 'none';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function removeImage() {
+    document.getElementById('cover_image').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('coverUploadArea').style.display = 'block';
+}
+
+// Валидация формы
+document.getElementById('collectForm').addEventListener('submit', function(e) {
+    const title = this.title.value.trim();
+    const occasion = this.occasion.value;
+    const description = this.description.value.trim();
+    
+    if (!title) {
+        e.preventDefault();
+        alert('Пожалуйста, введите название сбора');
+        return;
+    }
+    
+    if (!occasion) {
+        e.preventDefault();
+        alert('Пожалуйста, выберите повод сбора');
+        return;
+    }
+    
+    if (!description) {
+        e.preventDefault();
+        alert('Пожалуйста, заполните описание сбора');
+        return;
+    }
+});
+</script>
+{% endblock %}

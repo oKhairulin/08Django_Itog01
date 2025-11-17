@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Поддержать сбор - ДоброПлюс{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <div class="text-center mb-4">
+        <h1 style="color: var(--gray-800); margin-bottom: 0.5rem;">💰 Поддержать сбор</h1>
+        <p style="color: var(--gray-600);">Сделайте пожертвование в сбор "{{ collect.title }}"</p>
+    </div>
+
+    <div class="grid grid-2">
+        <!-- Информация о сборе -->
+        <div class="card">
+            <h3 style="color: var(--primary); margin-bottom: 1rem;">Информация о сборе</h3>
+            
+            {% if collect.cover_image %}
+            <img src="{{ collect.cover_image.url }}" alt="{{ collect.title }}" 
+                 style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+            {% endif %}
+            
+            <h4 style="color: var(--gray-800); margin-bottom: 0.5rem;">{{ collect.title }}</h4>
+            <p style="color: var(--gray-600); margin-bottom: 1rem;">{{ collect.description|truncatewords:30 }}</p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem;">
+                <div style="color: var(--gray-600);">Автор:</div>
+                <div style="font-weight: 500;">{{ collect.author.get_full_name }}</div>
+                
+                <div style="color: var(--gray-600);">Собрано:</div>
+                <div style="font-weight: 500; color: var(--secondary);">{{ collect.current_amount }} ₽</div>
+                
+                <div style="color: var(--gray-600);">Цель:</div>
+                <div style="font-weight: 500;">
+                    {% if collect.target_amount %}
+                        {{ collect.target_amount }} ₽
+                    {% else %}
+                        ∞
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Прогресс бар -->
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--gray-600);">Прогресс:</span>
+                    <strong style="color: var(--secondary);">
+                        {% if collect.target_amount %}
+                            {{ collect.progress_percentage|floatformat:1 }}%
+                        {% else %}
+                            Бессрочный
+                        {% endif %}
+                    </strong>
+                </div>
+                <div style="background: var(--gray-200); border-radius: 10px; height: 8px; overflow: hidden;">
+                    <div style="background: var(--secondary); height: 100%; width: {% if collect.target_amount %}{{ collect.progress_percentage }}%{% else %}100%{% endif %}; border-radius: 10px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Форма платежа -->
+        <div class="card">
+            <h3 style="color: var(--primary); margin-bottom: 1.5rem; text-align: center;">
+                <i class="fas fa-donate"></i> Форма пожертвования
+            </h3>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                        <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% else %}check-circle{% endif %}"></i> 
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'create-payment-html' %}">
+                {% csrf_token %}
+                <input type="hidden" name="collect_id" value="{{ collect.id }}">
+                
+                <div class="form-group">
+                    <label class="form-label">Сумма пожертвования (₽) *</label>
+                    <input type="number" class="form-input" name="amount" required 
+                           min="1" step="0.01" placeholder="1000" value="100">
+                    <small style="color: var(--gray-500);">Минимальная сумма: 1 рубль</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Комментарий (необязательно)</label>
+                    <textarea class="form-textarea" name="comment" 
+                              placeholder="Ваш комментарий к пожертвованию..." rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                    <i class="fas fa-heart"></i> Поддержать сбор
+                </button>
+
+                <div style="text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                    <i class="fas fa-shield-alt"></i> Безопасный платеж · 
+                    <i class="fas fa-bolt"></i> Мгновенное зачисление
+                </div>
+            </form>
+
+            <!-- Быстрый выбор суммы -->
+            <div style="margin-top: 1.5rem;">
+                <label class="form-label">Быстрый выбор суммы:</label>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+                    <button type="button" class="btn btn-outline" onclick="setAmount(100)">100 ₽</button>
+                    <button type="button" class="btn btn-outline" onclick="setAmount(500)">500 ₽</button>
+                    <button type="button" class="btn btn-outline" onclick="setAmount(1000)">1000 ₽</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Информация о безопасности -->
+    <div class="card mt-4">
+        <h4 style="color: var(--gray-700); margin-bottom: 1rem;">
+            <i class="fas fa-info-circle"></i> Информация о безопасности
+        </h4>
+        <div class="grid grid-3">
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem;">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div style="font-weight: 500; color: var(--gray-800);">Безопасно</div>
+                <div style="color: var(--gray-600); font-size: 0.9rem;">Все платежи защищены</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; color: var(--secondary); margin-bottom: 0.5rem;">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div style="font-weight: 500; color: var(--gray-800);">Мгновенно</div>
+                <div style="color: var(--gray-600); font-size: 0.9rem;">Средства зачисляются сразу</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem;">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div style="font-weight: 500; color: var(--gray-800);">Прозрачно</div>
+                <div style="color: var(--gray-600); font-size: 0.9rem;">Все платежи в ленте</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function setAmount(amount) {
+    document.querySelector('input[name="amount"]').value = amount;
+}
+
+// Автоматическая валидация суммы
+document.querySelector('input[name="amount"]').addEventListener('input', function(e) {
+    const value = parseFloat(e.target.value);
+    if (value < 1) {
+        e.target.style.borderColor = 'var(--danger)';
+    } else {
+        e.target.style.borderColor = 'var(--gray-200)';
+    }
+});
+</script>
+{% endblock %}

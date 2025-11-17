@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - ДоброПлюс{% endblock %}
+
+{% block content %}
+<div class="container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 500px; width: 100%;">
+        <div class="text-center mb-4">
+            <h1 style="color: var(--primary); margin-bottom: 0.5rem;">
+                <i class="fas fa-hand-holding-heart"></i>
+            </h1>
+            <h2 style="color: var(--gray-800); margin-bottom: 0.5rem;">Создать аккаунт</h2>
+            <p style="color: var(--gray-600);">Присоединяйтесь к ДоброПлюс</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="first_name">
+                        <i class="fas fa-user"></i> Имя
+                    </label>
+                    <input type="text" class="form-input" id="first_name" name="first_name" required 
+                           placeholder="Ваше имя" value="{% if request.POST.first_name %}{{ request.POST.first_name }}{% endif %}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="last_name">
+                        <i class="fas fa-user"></i> Фамилия
+                    </label>
+                    <input type="text" class="form-input" id="last_name" name="last_name" required 
+                           placeholder="Ваша фамилия" value="{% if request.POST.last_name %}{{ request.POST.last_name }}{% endif %}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">
+                    <i class="fas fa-envelope"></i> Email
+                </label>
+                <input type="email" class="form-input" id="email" name="email" required 
+                       placeholder="your@email.com" value="{% if request.POST.email %}{{ request.POST.email }}{% endif %}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="phone_number">
+                    <i class="fas fa-phone"></i> Телефон
+                </label>
+                <input type="tel" class="form-input" id="phone_number" name="phone_number" required 
+                       placeholder="+7 (999) 999-99-99" value="{% if request.POST.phone_number %}{{ request.POST.phone_number }}{% endif %}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">
+                    <i class="fas fa-lock"></i> Пароль
+                </label>
+                <input type="password" class="form-input" id="password" name="password" required 
+                       placeholder="Создайте надежный пароль">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                <i class="fas fa-user-plus"></i> Зарегистрироваться
+            </button>
+        </form>
+
+        <div class="text-center">
+            <p style="color: var(--gray-600); margin-bottom: 1rem;">Уже есть аккаунт?</p>
+            <a href="/login/" class="btn btn-outline" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> Авторизоваться
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

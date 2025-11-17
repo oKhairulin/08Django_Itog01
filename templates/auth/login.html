@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вход - ДоброПлюс{% endblock %}
+
+{% block content %}
+<div class="container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 400px; width: 100%;">
+        <div class="text-center mb-4">
+            <h1 style="color: var(--primary); margin-bottom: 0.5rem;">
+                <i class="fas fa-hand-holding-heart"></i>
+            </h1>
+            <h2 style="color: var(--gray-800); margin-bottom: 0.5rem;">ДоброПлюс</h2>
+            <p style="color: var(--gray-600);">Система групповых денежных сборов</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="email">
+                    <i class="fas fa-envelope"></i> Email
+                </label>
+                <input type="email" class="form-input" id="email" name="email" required 
+                       placeholder="your@email.com" value="{% if request.POST.email %}{{ request.POST.email }}{% endif %}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">
+                    <i class="fas fa-lock"></i> Пароль
+                </label>
+                <input type="password" class="form-input" id="password" name="password" required 
+                       placeholder="Введите ваш пароль">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                <i class="fas fa-sign-in-alt"></i> Войти
+            </button>
+        </form>
+
+        <div class="text-center">
+            <p style="color: var(--gray-600); margin-bottom: 1rem;">Еще нет аккаунта?</p>
+            <a href="/register/" class="btn btn-outline" style="width: 100%;">
+                <i class="fas fa-user-plus"></i> Зарегистрироваться
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

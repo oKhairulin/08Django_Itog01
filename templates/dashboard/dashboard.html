@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет - ДоброПлюс{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <!-- Заголовок -->
+    <div class="text-center mb-4">
+        <h1 style="color: var(--gray-800); margin-bottom: 0.5rem;">👤 Личный кабинет</h1>
+        <p style="color: var(--gray-600);">Управление вашими данными и сборами</p>
+    </div>
+
+    <!-- Основная информация -->
+    <div class="grid grid-2 mb-4">
+        <!-- Профиль пользователя -->
+        <div class="card">
+            <h3 style="color: var(--primary); margin-bottom: 1.5rem;">
+                <i class="fas fa-user-circle"></i> Профиль пользователя
+            </h3>
+            
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Аватар</label>
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--gray-200); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="Аватар" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <i class="fas fa-user" style="font-size: 2rem; color: var(--gray-400);"></i>
+                            {% endif %}
+                        </div>
+                        <input type="file" name="avatar" accept="image/*" class="form-input" style="flex: 1;">
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Фамилия</label>
+                        <input type="text" class="form-input" name="last_name" value="{{ user.last_name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-input" name="first_name" value="{{ user.first_name }}" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Отчество</label>
+                    <input type="text" class="form-input" name="patronymic" value="{{ user.patronymic|default:'' }}" placeholder="При наличии">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" value="{{ user.email }}" disabled style="background: var(--gray-100);">
+                    <small style="color: var(--gray-500);">Email нельзя изменить</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Телефон</label>
+                    <input type="tel" class="form-input" name="phone_number" value="{{ user.phone_number }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Дата регистрации</label>
+                    <input type="text" class="form-input" value="{{ user.registration_date|date:'d.m.Y H:i' }}" disabled style="background: var(--gray-100);">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-save"></i> Сохранить изменения
+                </button>
+            </form>
+        </div>
+
+        <!-- Статистика -->
+        <div class="card">
+            <h3 style="color: var(--primary); margin-bottom: 1.5rem;">
+                <i class="fas fa-chart-bar"></i> Моя статистика
+            </h3>
+
+            <div class="grid" style="gap: 1rem;">
+                <div style="background: var(--gray-50); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                    <div style="font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem;">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--gray-800);">
+                        {{ user_collects.count }}
+                    </div>
+                    <div style="color: var(--gray-600);">Мои сборы</div>
+                </div>
+
+                <div style="background: var(--gray-50); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                    <div style="font-size: 2rem; color: var(--secondary); margin-bottom: 0.5rem;">
+                        <i class="fas fa-donate"></i>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--gray-800);">
+                        {{ total_payments_count|floatformat:"0" }}
+                    </div>
+                    <div style="color: var(--gray-600);">Мои пожертвования</div>
+                </div>
+
+                <div style="background: var(--gray-50); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                    <div style="font-size: 2rem; color: var(--success); margin-bottom: 0.5rem;">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--gray-800);">
+                        {{ total_donations|floatformat:"0" }} ₽
+                    </div>
+                    <div style="color: var(--gray-600);">Общая сумма пожертвований</div>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div style="margin-top: 2rem;">
+                <h4 style="color: var(--gray-700); margin-bottom: 1rem;">Быстрые действия</h4>
+                <div class="grid" style="gap: 0.5rem;">
+                    <a href="{% url 'create-collect' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Создать сбор
+                    </a>
+                    <a href="{% url 'collects-list' %}" class="btn btn-outline">
+                        <i class="fas fa-search"></i> Найти сборы
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние сборы и платежи -->
+    <div class="grid grid-2">
+        <!-- Последние сборы -->
+        <div class="card">
+            <h3 style="color: var(--primary); margin-bottom: 1rem;">
+                <i class="fas fa-receipt"></i> Мои последние сборы
+            </h3>
+            {% if user_collects %}
+                {% for collect in user_collects %}
+                <div style="padding: 1rem; border: 1px solid var(--gray-200); border-radius: 8px; margin-bottom: 0.5rem;">
+                    <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+                        <strong style="color: var(--gray-800);">{{ collect.title }}</strong>
+                        <span style="background: var(--primary); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.8rem;">
+                            {{ collect.get_occasion_display }}
+                        </span>
+                    </div>
+                    <div style="color: var(--gray-600); font-size: 0.9rem;">
+                        Собрано: {{ collect.current_amount }} ₽ из 
+                        {% if collect.target_amount %}{{ collect.target_amount }} ₽{% else %}∞{% endif %}
+                    </div>
+                    <a href="{% url 'collect-detail' collect.id %}" class="btn btn-outline" style="width: 100%; margin-top: 0.5rem; padding: 0.5rem;">
+                        <i class="fas fa-eye"></i> Подробнее
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; color: var(--gray-500); padding: 2rem;">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <p>У вас пока нет сборов</p>
+                    <a href="{% url 'create-collect' %}" class="btn btn-primary">Создать первый сбор</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Последние платежи -->
+        <div class="card">
+            <h3 style="color: var(--primary); margin-bottom: 1rem;">
+                <i class="fas fa-history"></i> Мои последние платежи
+            </h3>
+            {% if user_payments %}
+                {% for payment in user_payments %}
+                <div style="padding: 1rem; border: 1px solid var(--gray-200); border-radius: 8px; margin-bottom: 0.5rem;">
+                    <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+                        <strong style="color: var(--gray-800);">{{ payment.collect.title }}</strong>
+                        <span style="color: var(--secondary); font-weight: bold;">{{ payment.amount }} ₽</span>
+                    </div>
+                    <div style="color: var(--gray-600); font-size: 0.9rem;">
+                        {{ payment.payment_date|date:"d.m.Y H:i" }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; color: var(--gray-500); padding: 2rem;">
+                    <i class="fas fa-hand-holding-heart" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <p>Вы еще не делали пожертвований</p>
+                    <a href="{% url 'collects-list' %}" class="btn btn-primary">Поддержать сбор</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

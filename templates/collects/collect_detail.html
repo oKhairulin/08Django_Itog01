@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ collect.title }} - ДоброПлюс{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <div style="margin-bottom: 1rem;">
+        <a href="{% url 'collects-list' %}" style="color: var(--primary); text-decoration: none;">
+            <i class="fas fa-arrow-left"></i> Назад к списку сборов
+        </a>
+    </div>
+
+    <!-- Основная информация -->
+    <div class="grid grid-2 mb-4">
+        <!-- Левая колонка - изображение и основная информация -->
+        <div class="card">
+            {% if collect.cover_image %}
+            <img src="{{ collect.cover_image.url }}" alt="{{ collect.title }}" 
+                 style="width: 100%; height: 300px; object-fit: cover; border-radius: 12px; margin-bottom: 1.5rem;">
+            {% else %}
+            <div style="width: 100%; height: 300px; background: var(--gray-200); border-radius: 12px; 
+                      display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-hand-holding-heart" style="font-size: 4rem; color: var(--gray-400);"></i>
+            </div>
+            {% endif %}
+
+            <h1 style="color: var(--gray-800); margin-bottom: 1rem; font-size: 1.8rem;">{{ collect.title }}</h1>
+            
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <span style="background: var(--primary); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">
+                    {{ collect.get_occasion_display }}
+                </span>
+                <span style="color: var(--gray-500);">
+                    <i class="fas fa-user"></i> {{ collect.author.get_full_name }}
+                </span>
+            </div>
+
+            <div style="color: var(--gray-700); line-height: 1.6; margin-bottom: 2rem;">
+                {{ collect.description|linebreaks }}
+            </div>
+
+            <!-- Статистика -->
+            <div class="grid grid-3" style="gap: 1rem; margin-bottom: 2rem;">
+                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 12px;">
+                    <div style="font-size: 1.5rem; color: var(--secondary); font-weight: bold;">
+                        {{ collect.current_amount }} ₽
+                    </div>
+                    <div style="color: var(--gray-600); font-size: 0.9rem;">Собрано</div>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 12px;">
+                    <div style="font-size: 1.5rem; color: var(--primary); font-weight: bold;">
+                        {{ collect.contributors_count }}
+                    </div>
+                    <div style="color: var(--gray-600); font-size: 0.9rem;">Участников</div>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 12px;">
+                    <div style="font-size: 1.5rem; color: var(--accent); font-weight: bold;">
+                        {% if collect.target_amount %}
+                            {{ collect.target_amount }} ₽
+                        {% else %}
+                            ∞
+                        {% endif %}
+                    </div>
+                    <div style="color: var(--gray-600); font-size: 0.9rem;">Цель</div>
+                </div>
+            </div>
+
+            <!-- Прогресс бар -->
+            <div style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--gray-600);">Прогресс сбора</span>
+                    <strong style="color: var(--secondary);">
+                        {% if collect.target_amount %}
+                            {{ collect.progress_percentage|floatformat:1 }}%
+                        {% else %}
+                            Бессрочный
+                        {% endif %}
+                    </strong>
+                </div>
+                <div style="background: var(--gray-200); border-radius: 10px; height: 12px; overflow: hidden;">
+                    <div style="background: linear-gradient(90deg, var(--secondary), var(--accent)); 
+                              height: 100%; width: {% if collect.target_amount %}{{ collect.progress_percentage }}%{% else %}100%{% endif %}; 
+                              border-radius: 10px; transition: width 0.5s ease;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - форма пожертвования и информация -->
+        <div>
+            <!-- Форма пожертвования -->
+            <div class="card" style="position: sticky; top: 2rem;">
+                <h3 style="color: var(--primary); margin-bottom: 1.5rem; text-align: center;">
+                    <i class="fas fa-donate"></i> Поддержать сбор
+                </h3>
+
+                <form method="POST" action="{% url 'create-payment-html' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="collect_id" value="{{ collect.id }}">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Сумма пожертвования (₽)</label>
+                        <input type="number" class="form-input" name="amount" required 
+                            min="1" step="0.01" placeholder="1000" value="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Комментарий (необязательно)</label>
+                        <textarea class="form-textarea" name="comment" 
+                                placeholder="Ваш комментарий к пожертвованию..." rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                        <i class="fas fa-heart"></i> Поддержать
+                    </button>
+
+                    <div style="text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                        <i class="fas fa-shield-alt"></i> Безопасный платеж
+                    </div>
+                </form>
+            </div>
+
+            <!-- Информация о сборе -->
+            <div class="card mt-4">
+                <h4 style="color: var(--gray-700); margin-bottom: 1rem;">
+                    <i class="fas fa-info-circle"></i> Информация о сборе
+                </h4>
+                
+                <div style="display: grid; gap: 0.75rem;">
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: var(--gray-600);">Автор:</span>
+                        <span style="font-weight: 500;">{{ collect.author.get_full_name }}</span>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: var(--gray-600);">Дата создания:</span>
+                        <span style="font-weight: 500;">{{ collect.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    
+                    {% if collect.end_date %}
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: var(--gray-600);">Завершится:</span>
+                        <span style="font-weight: 500;">{{ collect.end_date|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: var(--gray-600);">Осталось:</span>
+                        <span style="font-weight: 500; color: var(--accent);">{{ collect.end_date|timeuntil }}</span>
+                    </div>
+                    {% else %}
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: var(--gray-600);">Срок:</span>
+                        <span style="font-weight: 500; color: var(--secondary);">Бессрочный</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: var(--gray-600);">Статус:</span>
+                        <span style="font-weight: 500; color: {% if collect.is_completed %}var(--danger){% else %}var(--secondary){% endif %};">
+                            {% if collect.is_completed %}Завершен{% else %}Активен{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Лента пожертвований -->
+    <div class="card">
+        <h3 style="color: var(--gray-800); margin-bottom: 1.5rem;">
+            <i class="fas fa-history"></i> Лента пожертвований
+        </h3>
+
+        {% if payments %}
+            <div style="max-height: 400px; overflow-y: auto;">
+                {% for payment in payments %}
+                <div style="display: flex; justify-content: between; align-items: center; 
+                          padding: 1rem; border-bottom: 1px solid var(--gray-200);">
+                    <div>
+                        <div style="font-weight: 500; color: var(--gray-800);">
+                            {{ payment.user.get_full_name }}
+                        </div>
+                        <div style="color: var(--gray-500); font-size: 0.9rem;">
+                            {{ payment.payment_date|date:"d.m.Y в H:i" }}
+                        </div>
+                        {% if payment.comment %}
+                        <div style="color: var(--gray-600); font-size: 0.9rem; margin-top: 0.25rem;">
+                            "{{ payment.comment }}"
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div style="font-size: 1.25rem; font-weight: bold; color: var(--secondary);">
+                        {{ payment.amount }} ₽
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem; color: var(--gray-500);">
+                <i class="fas fa-hand-holding-heart" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <p>Пока нет пожертвований</p>
+                <p style="font-size: 0.9rem;">Будьте первым, кто поддержит этот сбор!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Автоматическое обновление прогресса
+function updateProgress() {
+    // AJAX запрос для обновления данных
+    console.log('Обновление данных сбора...');
+}
+
+// Обновляем каждые 30 секунд
+setInterval(updateProgress, 30000);
+</script>
+{% endblock %}
